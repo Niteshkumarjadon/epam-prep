@@ -19,6 +19,11 @@ source .venv/bin/activate
 
 **One-liner for Monday:** “I spent years making deterministic automation reliable; I’m applying that to data quality and evaluation as I add Python, SQL, and AI-assisted workflows.”
 
+## Reference docs
+
+- **`PYTHON_INTERVIEW_PRIMER.md`** — Python basics for interviews, pandas, LLM/ETL-style libraries.
+- **`RPA_AI_TRANSFORMATION.md`** — how LLMs relate to classic RPA, with your insurance packet example framing.
+
 ## Folder map
 
 - `python/ex01_*` — averages from lists (three subjects; handles missing rows).
