@@ -1,0 +1,18 @@
+# Using ChatGPT / LLMs for interview prep (without cheating live)
+
+Use an LLM as a tutor, not as an answer sheet during the real interview.
+
+## Good prompts
+
+- "I wrote this SQL [paste]. It returns X. What edge cases break it (NULLs, duplicates, empty groups)?"
+- "Explain PARTITION BY vs GROUP BY using my salary_sheet example."
+- "Quiz me: give three Python problems on defaultdict and file I/O, reveal answers only after I submit."
+
+## Bad habits to avoid
+
+- Memorizing generated answers verbatim (follow-ups will expose shallow understanding).
+- Pasting proprietary work code — use synthetic data only.
+
+## Tie-in to RPA → AI
+
+You can say in interview: "In RPA I validated row counts and exceptions in orchestrator logs; for LLM workflows I apply the same discipline — evaluate outputs on a golden set, version prompts, and never trust unstructured extraction without validation rules."

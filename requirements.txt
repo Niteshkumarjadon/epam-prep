@@ -1,0 +1,4 @@
+# Interview prep — always: source .venv/bin/activate
+pandas>=2.0,<3
+jupyter>=1.0.0
+ipykernel>=6.0.0
