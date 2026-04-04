@@ -39,3 +39,49 @@ SELECT designation, ROUND(AVG(salary), 2)
 FROM latest
 WHERE rn = 1
 GROUP BY designation;
+
+-- ---------------------------------------------------------------------------
+-- Interview extras: moving average, cumulative sum, UNBOUNDED PRECEDING
+-- (SQLite 3.25+. Paste into `sqlite3 interview_lab.db` or any engine.)
+-- Credit-style grain: one row per customer per day of spend.
+-- ---------------------------------------------------------------------------
+-- SQLite: VALUES rows expose column1, column2, column3 (not AS t(a,b,c) like Postgres).
+WITH daily_spend AS (
+  SELECT
+    column1 AS customer_id,
+    column2 AS day_seq,
+    column3 AS spend_amount
+  FROM (VALUES
+    (101, 1, 100.0),
+    (101, 2,  50.0),
+    (101, 3, 200.0),
+    (101, 4,  80.0),
+    (102, 1,  30.0),
+    (102, 2,  40.0),
+    (102, 3,  35.0)
+  )
+)
+SELECT
+  customer_id,
+  day_seq,
+  spend_amount,
+  -- Running total from first day in partition up to this row (cumulative sum)
+  SUM(spend_amount) OVER (
+    PARTITION BY customer_id
+    ORDER BY day_seq
+    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+  ) AS cum_spend,
+  -- 3-day trailing average including current row (need 3 prior rows including current)
+  AVG(spend_amount) OVER (
+    PARTITION BY customer_id
+    ORDER BY day_seq
+    ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+  ) AS moving_avg_3d
+FROM daily_spend
+ORDER BY customer_id, day_seq;
+
+-- Phrases for interview:
+-- "UNBOUNDED PRECEDING" = start of the partition (all prior rows in order).
+-- "2 PRECEDING AND CURRENT ROW" = current row plus two before = window of up to 3 rows.
+-- Moving average on sparse calendar data often uses RANGE or different keys — I'd align
+-- the window to business days or impute zeros if the product needs it.
