@@ -7,7 +7,9 @@ INSERT INTO employee_directory (id, name) VALUES
 (3, 'Chen Wei'),
 (4, 'Dina Patel'),
 (5, 'Elena Rossi'),
-(6, 'Frank Dubois');
+(6, 'Frank Dubois'),
+(7, 'Gia Novak');
+-- Gia has no salary_sheet rows — use for LEFT JOIN / NOT EXISTS drills.
 
 -- Multiple rows per person possible (promotions, corrections — like RPA ingesting monthly files)
 INSERT INTO salary_sheet (id, designation, salary, effective_year) VALUES

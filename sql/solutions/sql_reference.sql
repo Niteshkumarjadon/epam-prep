@@ -85,3 +85,49 @@ ORDER BY customer_id, day_seq;
 -- "2 PRECEDING AND CURRENT ROW" = current row plus two before = window of up to 3 rows.
 -- Moving average on sparse calendar data often uses RANGE or different keys — I'd align
 -- the window to business days or impute zeros if the product needs it.
+
+-- 7) Directory rows with no payroll (LEFT JOIN anti-pattern)
+SELECT d.id, d.name
+FROM employee_directory d
+LEFT JOIN salary_sheet s ON s.id = d.id
+WHERE s.id IS NULL;
+
+-- 8) Same as 7 with NOT EXISTS
+SELECT d.id, d.name
+FROM employee_directory d
+WHERE NOT EXISTS (
+  SELECT 1 FROM salary_sheet s WHERE s.id = d.id
+);
+
+-- 9) Designations with >= 2 distinct employees in salary_sheet
+SELECT designation
+FROM salary_sheet
+GROUP BY designation
+HAVING COUNT(DISTINCT id) >= 2;
+
+-- 10) Latest year per id, then salary band
+WITH latest AS (
+  SELECT id, designation, salary, effective_year,
+         ROW_NUMBER() OVER (PARTITION BY id ORDER BY effective_year DESC) AS rn
+  FROM salary_sheet
+)
+SELECT id, designation, salary,
+  CASE
+    WHEN salary < 70000 THEN 'Low'
+    WHEN salary <= 90000 THEN 'Mid'
+    ELSE 'High'
+  END AS band
+FROM latest
+WHERE rn = 1;
+
+-- 11) Previous salary per employee (year-over-year)
+SELECT id, effective_year, salary,
+  LAG(salary) OVER (PARTITION BY id ORDER BY effective_year) AS prev_salary
+FROM salary_sheet
+ORDER BY id, effective_year;
+
+-- 12) Designation average on every row (window, no collapse)
+SELECT id, designation, salary, effective_year,
+  ROUND(AVG(salary) OVER (PARTITION BY designation), 2) AS desig_avg_on_row
+FROM salary_sheet
+ORDER BY designation, id, effective_year;

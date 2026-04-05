@@ -105,11 +105,45 @@ QUESTIONS: list[Question] = [
         ),
         tags="SQL",
     ),
+    Question(
+        prompt=(
+            "How do you list rows from table A that have **no** match in table B using two different patterns?"
+        ),
+        hints=[
+            "LEFT JOIN B ON ... WHERE B.key IS NULL",
+            "WHERE NOT EXISTS (SELECT 1 FROM B WHERE B.key = A.key)",
+        ],
+        model_answer=(
+            "Common patterns: (1) LEFT JOIN B ON A.key = B.key WHERE B.key IS NULL; "
+            "(2) SELECT FROM A WHERE NOT EXISTS (SELECT 1 FROM B WHERE B.key = A.key). "
+            "Both express an anti-join; EXISTS is often clear when the match condition is complex."
+        ),
+        tags="SQL",
+    ),
+    Question(
+        prompt=(
+            "When do you use HAVING instead of WHERE with aggregates?"
+        ),
+        hints=[
+            "WHERE filters rows before grouping; HAVING filters groups after GROUP BY.",
+        ],
+        model_answer=(
+            "WHERE applies before aggregation (filters raw rows). HAVING applies after GROUP BY "
+            "to filter groups (e.g. HAVING COUNT(*) > 1). You cannot reference aggregate results in WHERE."
+        ),
+        tags="SQL",
+    ),
 ]
 
 
-def run_session(shuffle: bool = True) -> None:
+def run_session(shuffle: bool = True, tags_filter: str | None = None) -> None:
     qs = list(QUESTIONS)
+    if tags_filter:
+        tf = tags_filter.strip().lower()
+        qs = [q for q in qs if q.tags.lower() == tf]
+        if not qs:
+            print(f"No questions with tags={tags_filter!r}. Available: {sorted({q.tags for q in QUESTIONS})}")
+            return
     if shuffle:
         random.shuffle(qs)
 
@@ -151,5 +185,10 @@ if __name__ == "__main__":
 
     p = argparse.ArgumentParser(description="Interactive EPAM prep quiz")
     p.add_argument("--no-shuffle", action="store_true", help="Fixed order")
+    p.add_argument(
+        "--tags",
+        metavar="TAG",
+        help="Only questions with this tag (e.g. SQL, Python, Behavioral)",
+    )
     args = p.parse_args()
-    run_session(shuffle=not args.no_shuffle)
+    run_session(shuffle=not args.no_shuffle, tags_filter=args.tags)

@@ -29,7 +29,7 @@ source .venv/bin/activate
 - `python/ex01_*` — averages from lists (three subjects; handles missing rows).
 - `python/ex02_*` — same “avg salary by designation” as SQL, but `sqlite3` from Python.
 - `python/ex03_pandas_optional.py` — same problems with `groupby` (common in data roles).
-- `sql/` — SQLite schema + `sql_lab.py` + `exercises_sql.md` + solutions.
+- `sql/` — SQLite schema + `sql_lab.py` + `exercises_sql.md` + solutions. For a structured curriculum, see **`sql/SQL_MASTERY_PATH.md`**.
 
 ## Interactive mode (recommended)
 
